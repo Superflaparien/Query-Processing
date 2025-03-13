@@ -26,20 +26,48 @@ class Scan protected (
     table.unwrap(classOf[ScannableTable])
   )
 
+  // Is of the form : List<RelDataTypeField> -> which contains getName, getIndex, getType and isDynamicStar
   private var prog = getRowType.getFieldList.asScala.map(_ => 0)
 
-  /**
-    * @inheritdoc
-    */
-  override def open(): Unit = ???
+  //private val numCols: Int = getRowType.getFieldList.asScala.length
+  private var currentIndex: Int = 0
+
 
   /**
     * @inheritdoc
     */
-  override def next(): Option[Tuple] = ???
+  override def open(): Unit = {
+    currentIndex = 0
+  }
+
 
   /**
     * @inheritdoc
     */
-  override def close(): Unit = ???
+  override def next(): Option[Tuple] = {
+    if (currentIndex < scannable.getRowCount.toInt) { // TODO : Will this cause problem ?
+      scannable match {
+        // For a row-oriented store, simply retrieve the row.
+        case rs: RowStore =>
+          currentIndex += 1
+          Some(rs.getRow(currentIndex-1))
+        // For a column-oriented store, reconstruct the row by retrieving the i-th element from each column.
+        case a =>
+          println(s"Unexpected type: ${a.getClass.getName}")
+          None
+        //case cs: ColumnStore =>
+        //  prog.indices.map(i => cs.getColumn(i)(currentIndex)).toArray
+      }
+    } else {
+      None
+    }
+  }
+
+  /**
+    * @inheritdoc
+    */
+  override def close(): Unit = {
+
+    currentIndex = 0
+  }
 }

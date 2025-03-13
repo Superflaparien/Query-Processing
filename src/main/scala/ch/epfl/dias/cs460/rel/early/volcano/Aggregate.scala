@@ -40,10 +40,11 @@ class Aggregate protected (
     * @inheritdoc
     */
   override def next(): Option[Tuple] = {
-    if (aggregatedResults.hasNext) 
-      Some(aggregatedResults.next())
-    else 
-      None
+    //if (aggregatedResults.hasNext) 
+    //  Some(aggregatedResults.next())
+    //else 
+    //  None
+    ???
   }
 
   /**
