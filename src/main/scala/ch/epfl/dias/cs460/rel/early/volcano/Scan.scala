@@ -49,8 +49,9 @@ class Scan protected (
       scannable match {
         // For a row-oriented store, simply retrieve the row.
         case rs: RowStore =>
+          val r = Some(rs.getRow(currentIndex))
           currentIndex += 1
-          Some(rs.getRow(currentIndex-1))
+          r
         // For a column-oriented store, reconstruct the row by retrieving the i-th element from each column.
         case a =>
           println(s"Unexpected type: ${a.getClass.getName}")

@@ -27,13 +27,13 @@ class Aggregate protected (
     * Hint 3: In case you prefer a functional solution, you can use
     * groupMapReduce
     */
+  //aggCalls.foreach(aggregateCall => aggregateCall.reduce(e1, e2))
 
   /**
     * @inheritdoc
     */
   override def open(): Unit = {
     input.open()
-    
   }
 
   /**

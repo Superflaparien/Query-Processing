@@ -22,18 +22,70 @@ class Join(
     * to implement joins
     */
 
-  /**
-    * @inheritdoc
-    */
-  override def open(): Unit = ???
+  private var currentLeft: Option[Tuple] = None
+  private var rightBuffer: IndexedSeq[Tuple] = IndexedSeq.empty
+  private var rightIndex: Int = 0
 
   /**
     * @inheritdoc
     */
-  override def next(): Option[Tuple] = ???
+  override def open(): Unit = {
+    left.open()
+    right.open()
+    // Materialize right tuples into a buffer.
+    val buffer = scala.collection.mutable.Buffer[Tuple]()
+    var t = right.next()
+    while (t.isDefined) {
+      buffer.append(t.get)
+      t = right.next()
+    }
+    rightBuffer = buffer.toIndexedSeq
+
+    // Fetch the first left tuple and reset right index.
+    currentLeft = left.next()
+    rightIndex = 0
+  }
 
   /**
     * @inheritdoc
     */
-  override def close(): Unit = ???
+  override def next(): Option[Tuple] = {
+    // Loop while there is a left tuple to process.
+    while (currentLeft.isDefined) {
+      
+      // Scan through the materialized right tuples.
+      while (rightIndex < rightBuffer.length) {
+        val rightTuple = rightBuffer(rightIndex)
+        rightIndex += 1
+        val leftTuple = currentLeft.get
+
+        // Check if all join keys match.
+        val joinMatch = getLeftKeys.zip(getRightKeys).forall { case (lk, rk) =>
+          // Assumes that leftTuple(lk) and rightTuple(rk) are comparable.
+          leftTuple(lk) == rightTuple(rk)
+        }
+        if (joinMatch) {
+          // Combine the left and right tuple.
+          // Adjust as needed if Tuple is not directly a Seq.
+          val combined = leftTuple.toSeq ++ rightTuple.toSeq
+          return Some(combined)
+        }
+      }
+      
+      // End of rightBuffer. Move to the next left tuple and reset rightBuffer index.
+      currentLeft = left.next()
+      rightIndex = 0
+    }
+    
+    // return None if no more tuple in left.
+    None
+  }
+
+  /**
+    * @inheritdoc
+    */
+  override def close(): Unit = {
+    left.close()
+    right.close()
+  }
 }
