@@ -8,6 +8,8 @@ import org.apache.calcite.util.ImmutableBitSet
 import scala.collection.mutable
 import scala.jdk.CollectionConverters._
 
+import org.slf4j.LoggerFactory
+
 /**
   * @inheritdoc
   * @see [[ch.epfl.dias.cs460.helpers.builder.skeleton.Aggregate]]
@@ -29,6 +31,11 @@ class Aggregate protected (
     * groupMapReduce
     */
 
+  //Logger
+  //private val logger = LoggerFactory.getLogger(classOf[Aggregate])
+  private var processedTupleCount = 0
+  //private var groupCount = 0
+
   //aggCalls.foreach(aggregateCall => aggregateCall.reduce(e1, e2))
   private var results: Iterator[Tuple] = Iterator.empty
 
@@ -37,6 +44,13 @@ class Aggregate protected (
     * @inheritdoc
     */
   override def open(): Unit = {
+    // LOG
+    processedTupleCount = 0 //Was firstly used for logging but is used so we keep it.
+    //groupCount = 0
+    //logger.warn("\n=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
+    //logger.warn("Aggregate Operation Started")
+    //logger.warn("Group Set: " + groupSet.asScala.toList)
+
     input.open()
 
     // Group using map : (key, value) = (column value, List of aggregated values).
@@ -46,6 +60,9 @@ class Aggregate protected (
     var maybeTuple = input.next()
     while (maybeTuple.isDefined) {
       val tuple = maybeTuple.get
+
+      // LOG
+      processedTupleCount += 1
 
       // Build the group key.
       val groupKey: List[Any] = groupSet.asScala.toList.map(i => tuple(i)) // Works because ImmutableBitSet.toList returns a List[Int] of column positions,
@@ -60,6 +77,7 @@ class Aggregate protected (
         val aggValues = groups(groupKey)
         for (i <- aggCalls.indices) {
           val aggCall = aggCalls(i)
+          val oldValue = aggValues(i) // LOG
           aggValues(i) = aggCall.reduce(aggValues(i), aggCall.getArgument(tuple))
         }
       }
@@ -67,9 +85,18 @@ class Aggregate protected (
     }
 
     // Prepare result iterator. (concat key values)
+    if (groupSet.asScala.isEmpty && processedTupleCount == 0) {
+      groups(Nil) = aggCalls.map(_.emptyValue).toArray // If no value
+    }
     results = groups.iterator.map { (groupKey, aggValues) =>
       (groupKey ++ aggValues).toIndexedSeq
     }
+
+    // LOG Summary
+    // logger.warn("Aggregate Operation Summary:")
+    // logger.warn("Total Processed Tuples: " + processedTupleCount)
+    // logger.warn("Total Unique Groups: " + groupCount)
+    // logger.warn("Result Groups: " + groups.size)
   }
 
   /**

@@ -28,6 +28,7 @@ class Join(
 
   /**
     * @inheritdoc
+    * Initialize operator
     */
   override def open(): Unit = {
     left.open()
@@ -48,6 +49,7 @@ class Join(
 
   /**
     * @inheritdoc
+    * return The next joined tuple if a match is found, otherwise None
     */
   override def next(): Option[Tuple] = {
     // Loop while there is a left tuple to process.
@@ -63,11 +65,9 @@ class Join(
         val joinMatch = getLeftKeys.zip(getRightKeys).forall { case (key_left, key_right) =>
           leftTuple(key_left) == rightTuple(key_right)
         }
-        // If left and right columns comparaison is true, then combine them and return them.
+
         if (joinMatch) {
-          val combined = leftTuple ++ rightTuple
-          // TODO TOVERIFY : Doesn't it take twice the same collumns ? (if Id is in keys, shoudn't we make sure that everything is there only once ?
-          return Some(combined)
+          return Some(leftTuple ++ rightTuple)
         }
       }
       
@@ -82,6 +82,7 @@ class Join(
 
   /**
     * @inheritdoc
+    * Closes the join operator
     */
   override def close(): Unit = {
     left.close()

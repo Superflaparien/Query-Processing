@@ -48,8 +48,7 @@ class Sort protected (
     }
 
     // Sort the tuples based on the collation.
-    // The sortWith predicate returns true if t1 should come before t2.
-    // TODO is there a way to sort only 'fetch' amount of tuples ? (may add for efficiency)
+    // TODO is there a way to sort only 'fetch' an amount of tuples ? (may add for efficiency)
     sortedTuples = tuples.sortWith { (t1, t2) =>
       compareTuples(t1, t2)
     }
@@ -71,7 +70,8 @@ class Sort protected (
   }
 
 
-  //Compares two tuples based on the collation sort keys and direction defined in the collation.
+  // Compares two tuples based on the collation sort keys and direction defined in the collation.
+  // returns true if t1 should come before t2.
   private def compareTuples(t1: Tuple, t2: Tuple): Boolean = {
     var ret:Boolean = false
 
@@ -90,10 +90,10 @@ class Sort protected (
         var compare = 0
 
         // Compare the values
-        // 'Try-Catch' in case a and b are not comparable.
+        // 'Try-Catch' in case a and b are not comparable. (theoretically should not happen but is there just in case)
         try {
           compare = (v1, v2) match {
-            //Assume that we can compare a and b.
+            // Assume that we can compare a and b.
             // TODO Is there another way to do this without Comparable requirements ? (type test for Comparable[Any] cannot be checked at runtime, could cause issue)
             case (a: Comparable[Any], b: Comparable[Any]) => a.compareTo(b)
             case _ => 0 // If problem, default to 0 (equality). Should probably never happen.
