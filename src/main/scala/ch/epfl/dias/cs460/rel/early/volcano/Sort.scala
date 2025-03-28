@@ -34,6 +34,8 @@ class Sort protected (
   private var currentIndex: Int = 0
 
   /**
+   * @inheritdoc
+   *
    * Open the input operator, collect and sort tuples,
    * then apply offset and fetch restrictions.
    */
@@ -119,9 +121,10 @@ class Sort protected (
   }
 
   /**
-   * Return the next tuple in the sorted order, or None if all tuples
-   * have been returned.
-   */
+   *
+   * @inheritdoc
+   * return the next tuple in the sorted order, None if no more
+   * */
   override def next(): Option[Tuple] = {
     if (currentIndex < sortedTuples.size) {
       val tuple = sortedTuples(currentIndex)
@@ -133,7 +136,8 @@ class Sort protected (
   }
 
   /**
-   * Close the operator and release any held resources.
+   * @inheritdoc
+   * Close the sort operator
    */
   override def close(): Unit = {
     input.close()
