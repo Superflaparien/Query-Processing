@@ -38,6 +38,7 @@ class Filter protected (
     */
   override def next(): Option[Tuple] = {
     var nextTuple = input.next()
+    // Loop to get the next input that satisfies the predicate.
     while (nextTuple.isDefined && !predicate(nextTuple.get)) {
       nextTuple = input.next()
     }

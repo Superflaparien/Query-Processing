@@ -5,6 +5,7 @@ import ch.epfl.dias.cs460.helpers.rel.RelOperator.Tuple
 import ch.epfl.dias.cs460.helpers.rex.AggregateCall
 import org.apache.calcite.util.ImmutableBitSet
 
+import scala.collection.mutable
 import scala.jdk.CollectionConverters._
 
 /**
@@ -27,28 +28,65 @@ class Aggregate protected (
     * Hint 3: In case you prefer a functional solution, you can use
     * groupMapReduce
     */
+
   //aggCalls.foreach(aggregateCall => aggregateCall.reduce(e1, e2))
+  private var results: Iterator[Tuple] = Iterator.empty
+
 
   /**
     * @inheritdoc
     */
   override def open(): Unit = {
     input.open()
+
+    // Group using map : (key, value) = (column value, List of aggregated values).
+    val groups = mutable.HashMap[List[Any], Array[Any]]() //Use of Mutable map for simplicity.
+
+    // Process all input tuples.
+    var maybeTuple = input.next()
+    while (maybeTuple.isDefined) {
+      val tuple = maybeTuple.get
+
+      // Build the group key.
+      val groupKey: List[Any] = groupSet.asScala.toList.map(i => tuple(i)) // Works because ImmutableBitSet.toList returns a List[Int] of column positions,
+
+      // If new group Key, initialize value for each aggCall.
+      if (!groups.contains(groupKey)) {
+        groups(groupKey) = aggCalls.map(aggCall => aggCall.getArgument(tuple)).toArray
+
+      } else {
+
+        // O.W, update the current aggregated values (reduce new value with currents).
+        val aggValues = groups(groupKey)
+        for (i <- aggCalls.indices) {
+          val aggCall = aggCalls(i)
+          aggValues(i) = aggCall.reduce(aggValues(i), aggCall.getArgument(tuple))
+        }
+      }
+      maybeTuple = input.next()
+    }
+
+    // Prepare result iterator. (concat key values)
+    results = groups.iterator.map { (groupKey, aggValues) =>
+      (groupKey ++ aggValues).toIndexedSeq
+    }
   }
 
   /**
     * @inheritdoc
     */
   override def next(): Option[Tuple] = {
-    //if (aggregatedResults.hasNext) 
-    //  Some(aggregatedResults.next())
-    //else 
-    //  None
-    ???
+    if (results.hasNext)
+      Some(results.next())
+    else
+      None
   }
 
   /**
     * @inheritdoc
     */
-  override def close(): Unit = input.close()
+  override def close(): Unit = {
+    input.close()
+    results = Iterator.empty
+  }
 }

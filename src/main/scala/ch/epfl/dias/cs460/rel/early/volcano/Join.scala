@@ -23,7 +23,7 @@ class Join(
     */
 
   private var currentLeft: Option[Tuple] = None
-  private var rightBuffer: IndexedSeq[Tuple] = IndexedSeq.empty
+  private var rightBuffer: List[Tuple] = Nil
   private var rightIndex: Int = 0
 
   /**
@@ -32,14 +32,14 @@ class Join(
   override def open(): Unit = {
     left.open()
     right.open()
-    // Materialize right tuples into a buffer.
+    // Put right tuples into a buffer.
     val buffer = scala.collection.mutable.Buffer[Tuple]()
     var t = right.next()
     while (t.isDefined) {
       buffer.append(t.get)
       t = right.next()
     }
-    rightBuffer = buffer.toIndexedSeq
+    rightBuffer = buffer.toList
 
     // Fetch the first left tuple and reset right index.
     currentLeft = left.next()
@@ -53,31 +53,30 @@ class Join(
     // Loop while there is a left tuple to process.
     while (currentLeft.isDefined) {
       
-      // Scan through the materialized right tuples.
+      // Scan through all the right tuples.
       while (rightIndex < rightBuffer.length) {
         val rightTuple = rightBuffer(rightIndex)
         rightIndex += 1
         val leftTuple = currentLeft.get
 
-        // Check if all join keys match.
-        val joinMatch = getLeftKeys.zip(getRightKeys).forall { case (lk, rk) =>
-          // Assumes that leftTuple(lk) and rightTuple(rk) are comparable.
-          leftTuple(lk) == rightTuple(rk)
+        // Check if all join keys match. // Use zip and forall to optimise (and avoid a for loop with index)
+        val joinMatch = getLeftKeys.zip(getRightKeys).forall { case (key_left, key_right) =>
+          leftTuple(key_left) == rightTuple(key_right)
         }
+        // If left and right columns comparaison is true, then combine them and return them.
         if (joinMatch) {
-          // Combine the left and right tuple.
-          // Adjust as needed if Tuple is not directly a Seq.
-          val combined = leftTuple.toSeq ++ rightTuple.toSeq
+          val combined = leftTuple ++ rightTuple
+          // TODO TOVERIFY : Doesn't it take twice the same collumns ? (if Id is in keys, shoudn't we make sure that everything is there only once ?
           return Some(combined)
         }
       }
       
-      // End of rightBuffer. Move to the next left tuple and reset rightBuffer index.
+      // End of rightBuffer. Move to the next left tuple and restart rightBuffer scan.
       currentLeft = left.next()
       rightIndex = 0
     }
     
-    // return None if no more tuple in left.
+    // None if no more tuples.
     None
   }
 
