@@ -47,17 +47,14 @@ class Scan protected (
   override def next(): Option[Tuple] = {
     if (currentIndex < scannable.getRowCount.toInt) { // TODO : Will this cause problem ?
       scannable match {
-        // For a row-oriented store, simply retrieve the row.
+        // return Tuple
         case rs: RowStore =>
           val r = Some(rs.getRow(currentIndex))
           currentIndex += 1
           r
-        // For a column-oriented store, reconstruct the row by retrieving the i-th element from each column.
-        case a =>
+        case _ =>
           println(s"Unexpected type: ${a.getClass.getName}")
           None
-        //case cs: ColumnStore =>
-        //  prog.indices.map(i => cs.getColumn(i)(currentIndex)).toArray
       }
     } else {
       None

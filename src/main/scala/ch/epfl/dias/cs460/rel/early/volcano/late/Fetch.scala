@@ -25,17 +25,32 @@ class Fetch protected (
   /**
     * @inheritdoc
     */
-  override def open(): Unit = ???
+  override def open(): Unit = {
+    input.open()
+  }
 
   /**
     * @inheritdoc
     */
-  override def next(): Option[LateTuple] = ???
+  override def next(): Option[LateTuple] = {
+    val nextTuple = input.next()
+    if (nextTuple.isDefined) {
+
+      val vid = nextTuple.get.vid
+      Some(LateTuple(vid, evaluator(nextTuple.get.value :+ column.getElement(vid).get))) //nextTuple.get.value ++ column.getElement(vid)))
+    } else {
+      None
+    }
+  }
+
+
 
   /**
     * @inheritdoc
     */
-  override def close(): Unit = ???
+  override def close(): Unit = {
+    input.close()
+  }
 }
 
 object Fetch {
