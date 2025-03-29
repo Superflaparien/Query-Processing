@@ -34,7 +34,7 @@ class Sort protected (
   private var currentIndex: Int = 0
 
   /**
-   * @inheritdoc
+   * @inheritdoc 
    *
    * Open the input operator, collect and sort tuples,
    * then apply offset and fetch restrictions.
@@ -120,9 +120,9 @@ class Sort protected (
     ret
   }
 
-  /**
+  /** 
    *
-   * @inheritdoc
+   * @inheritdoc 
    * return the next tuple in the sorted order, None if no more
    * */
   override def next(): Option[Tuple] = {

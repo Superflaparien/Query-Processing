@@ -19,8 +19,7 @@ class Stitch protected(
 
 
   private var currentLeft: Option[LateTuple] = None
-  private var rightBuffer: List[LateTuple] = Nil
-  private var rightIndex: Int = 0
+  private var currentRight: Option[LateTuple] = None
 
   /**
     * @inheritdoc
@@ -28,28 +27,50 @@ class Stitch protected(
   override def open(): Unit = {
     left.open()
     right.open()
-    // Put right tuples into a buffer.
-    val buffer = scala.collection.mutable.Buffer[LateTuple]()
-    var t = right.next()
-    while (t.isDefined) {
-      buffer.append(t.get)
-      t = right.next()
-    }
-    rightBuffer = buffer.toList
-
-    // Fetch the first left tuple and reset right index.
     currentLeft = left.next()
-    rightIndex = 0
+    currentRight = right.next()
 
   }
 
   /**
     * @inheritdoc
+    *
+    * Get the next tuple that is in both right and left and combine them
     */
-  override def next(): Option[LateTuple] = ???
+  override def next(): Option[LateTuple] = {
+    while(currentRight.isDefined && currentRight.isDefined) {
+
+      //  If VID do not match, go get next.
+      // (we can assume increasing order)
+      if(currentRight.get.vid > currentLeft.get.vid) {
+        currentLeft = left.next()
+
+      } else
+        if (currentRight.get.vid < currentLeft.get.vid){
+        currentRight = right.next()
+
+      } else {
+          // Both right and left have same VID. We need to combine them
+          val combinedTuple = currentLeft.get.value ++ currentRight.get.value
+          val result = LateTuple(currentLeft.get.vid, combinedTuple)
+
+          currentLeft = left.next()
+          currentRight = right.next()
+          return Some(result)
+      }
+
+
+    }
+    None //No more tuples (or error).
+  }
 
   /**
     * @inheritdoc
     */
-  override def close(): Unit = ???
+  override def close(): Unit = {
+    right.close()
+    left.close()
+    currentLeft = None
+    currentRight = None
+  }
 }
