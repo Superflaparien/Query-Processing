@@ -36,15 +36,25 @@ class LateProject protected (
   /**
     * @inheritdoc
     */
-  override def open(): Unit = ???
+  override def open(): Unit = {
+    input.open()
+  }
 
   /**
-    * @inheritdoc
-    */
-  override def next(): Option[LateTuple] = ???
+   * @inheritdoc
+   */
+  override def next(): Option[LateTuple] = {
+    val nextValue = input.next()
+    nextValue match
+      case Some(value) =>
+        Some(LateTuple(value.vid, evaluator(value.value)))
+      case None => None
+  }
 
   /**
-    * @inheritdoc
-    */
-  override def close(): Unit = ???
+   * @inheritdoc
+   */
+  override def close(): Unit = {
+    input.close()
+  }
 }

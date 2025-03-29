@@ -31,10 +31,10 @@ class QueryTest extends ch.epfl.dias.cs460.util.QueryTest {
   override protected[cs460] def tests: util.List[DynamicNode] = {
     runTests(
       List(
-        //"volcano (row store)" -> SqlPrepare(
-        //  Factories.VOLCANO_INSTANCE,
-        //  "rowstore"
-        //),
+        "volcano (row store)" -> SqlPrepare(
+          Factories.VOLCANO_INSTANCE,
+          "rowstore"
+        ),
         "volcano Late (Late Column store)" -> SqlPrepare(
           Factories.VOLCANO_LATE_INSTANCE,
           "columnstore"

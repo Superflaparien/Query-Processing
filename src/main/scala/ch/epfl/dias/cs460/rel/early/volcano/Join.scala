@@ -80,6 +80,7 @@ class Join(
     None
   }
 
+
   /**
     * @inheritdoc
     * Closes the join operator

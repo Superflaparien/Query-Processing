@@ -29,15 +29,26 @@ class LateFilter protected (
   /**
     * @inheritdoc
     */
-  override def open(): Unit = ???
+  override def open(): Unit = {
+    input.open()
+  }
 
   /**
-    * @inheritdoc
-    */
-  override def next(): Option[LateTuple] = ???
+   * @inheritdoc
+   */
+  override def next(): Option[LateTuple] = {
+    var nextTuple = input.next()
+    // Loop to get the next input that satisfies the predicate.
+    while (nextTuple.isDefined && !predicate(nextTuple.get.value)) {
+      nextTuple = input.next()
+    }
+    nextTuple
+  }
 
   /**
-    * @inheritdoc
-    */
-  override def close(): Unit = ???
+   * @inheritdoc
+   */
+  override def close(): Unit = {
+    input.close()
+  }
 }
