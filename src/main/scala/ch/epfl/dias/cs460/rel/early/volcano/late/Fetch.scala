@@ -37,7 +37,11 @@ class Fetch protected (
     if (nextTuple.isDefined) {
 
       val vid = nextTuple.get.vid
-      Some(LateTuple(vid, evaluator(nextTuple.get.value :+ column.getElement(vid).get))) //nextTuple.get.value ++ column.getElement(vid)))
+      if (vid < column.getRowCount) {
+        Some(LateTuple(vid, evaluator(nextTuple.get.value :+ column.getElement(vid).get))) //nextTuple.get.value ++ column.getElement(vid)))
+      } else {
+        None
+      }
     } else {
       None
     }

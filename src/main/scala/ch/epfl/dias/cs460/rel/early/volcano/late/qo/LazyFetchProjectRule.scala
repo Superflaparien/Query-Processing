@@ -6,6 +6,7 @@ import ch.epfl.dias.cs460.helpers.store.late.rel.late.volcano.LateColumnScan
 import org.apache.calcite.plan.{RelOptRuleCall, RelRule}
 import org.apache.calcite.rel.RelNode
 import org.apache.calcite.rel.logical.LogicalProject
+import org.slf4j.LoggerFactory
 
 /**
   * RelRule (optimization rule) that finds a reconstruct operator that stitches
@@ -21,7 +22,23 @@ class LazyFetchProjectRule protected (config: RelRule.Config)
     config
   ) {
 
-  override def onMatchHelper(call: RelOptRuleCall): RelNode = ???
+  private val logger = LoggerFactory.getLogger(classOf[LazyFetchRule])
+
+  override def onMatchHelper(call: RelOptRuleCall): RelNode = {
+    // Get operator and arguments
+    // Operator = stitch. args are input and lateColumnScan
+    logger.warn("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=")
+    call.getRelList.forEach(a => logger.warn("NHP3 : " + a.getClass))
+    val lateScan = call.rel(3).asInstanceOf[LateColumnScan]
+    val projects = call.rel(2).asInstanceOf[LogicalProject].getProjects
+
+    // 'Stitch', Something, Project, ColumnScan
+    val fetch = new LogicalFetch(call.rel(1), lateScan.deriveRowType, lateScan.getColumn, Some(projects))
+
+    // Register the transformation with the planner.
+    call.transformTo(fetch)
+    fetch
+  }
 }
 
 object LazyFetchProjectRule {

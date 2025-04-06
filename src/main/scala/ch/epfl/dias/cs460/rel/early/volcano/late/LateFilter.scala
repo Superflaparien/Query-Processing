@@ -38,7 +38,6 @@ class LateFilter protected (
    */
   override def next(): Option[LateTuple] = {
     var nextTuple = input.next()
-    // Loop to get the next input that satisfies the predicate.
     while (nextTuple.isDefined && !predicate(nextTuple.get.value)) {
       nextTuple = input.next()
     }

@@ -52,7 +52,7 @@ class Scan protected (
           val r = Some(rs.getRow(currentIndex))
           currentIndex += 1
           r
-        case _ =>
+        case a =>
           println(s"Unexpected type: ${a.getClass.getName}")
           None
       }
