@@ -35,7 +35,7 @@ class LazyFetchRule protected (config: RelRule.Config)
     val empty_proj : java.util.List[? <: org.apache.calcite.rex.RexNode] = new util.ArrayList[RexNode]()
 
 
-    val fetch = new LogicalFetch(call.rel(1), lateScan.deriveRowType, lateScan.getColumn, Some(empty_proj))
+    val fetch = new LogicalFetch(call.rel(1), call.rel(0).asInstanceOf[LogicalStitch].deriveRowType, lateScan.getColumn, Some(empty_proj))
 
     // Register the transformation with the planner.
     call.transformTo(fetch)
