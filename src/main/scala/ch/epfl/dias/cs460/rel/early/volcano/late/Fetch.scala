@@ -7,6 +7,7 @@ import ch.epfl.dias.cs460.helpers.rel.late.volcano.naive.Operator
 import ch.epfl.dias.cs460.helpers.store.late.LateStandaloneColumnStore
 import org.apache.calcite.rel.`type`.RelDataType
 import org.apache.calcite.rex.RexNode
+import org.slf4j.LoggerFactory
 
 import scala.jdk.CollectionConverters.CollectionHasAsScala
 
@@ -21,6 +22,10 @@ class Fetch protected (
   with ch.epfl.dias.cs460.helpers.rel.late.volcano.naive.Operator {
   lazy val evaluator: Tuple => Tuple =
     eval(projects.get.asScala.toIndexedSeq, fetchType)
+
+
+  private val logger = LoggerFactory.getLogger(classOf[Fetch])
+
 
   /**
     * @inheritdoc
@@ -38,7 +43,12 @@ class Fetch protected (
 
       val vid = nextTuple.get.vid
       if (vid < column.getRowCount) {
-        Some(LateTuple(vid, evaluator(nextTuple.get.value :+ column.getElement(vid).get))) //nextTuple.get.value ++ column.getElement(vid)))
+        logger.warn("NHP4 : " +
+          "\n nextTyple.get = " + nextTuple.get.value +
+          "\n column element = " + column.getElement(vid).get +
+          "\n FetchType = " + fetchType + "\n\n")
+        val end = evaluator(nextTuple.get.value :+ column.getElement(vid).get)
+        Some(LateTuple(vid, end)) //nextTuple.get.value ++ column.getElement(vid)))
       } else {
         None
       }

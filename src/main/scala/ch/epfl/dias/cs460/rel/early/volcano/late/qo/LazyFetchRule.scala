@@ -6,6 +6,7 @@ import ch.epfl.dias.cs460.helpers.store.late.LateStandaloneColumnStore
 import ch.epfl.dias.cs460.helpers.store.late.rel.late.volcano.LateColumnScan
 import org.apache.calcite.plan.{RelOptRuleCall, RelRule}
 import org.apache.calcite.rel.RelNode
+import org.apache.calcite.rel.logical.LogicalFilter
 import org.apache.calcite.rex.RexNode
 import org.slf4j.LoggerFactory
 
@@ -33,9 +34,13 @@ class LazyFetchRule protected (config: RelRule.Config)
     call.getRelList.forEach(a => logger.warn("NHP : " + a.getClass))
     val lateScan = call.rel(2).asInstanceOf[LateColumnScan]
     val empty_proj : java.util.List[? <: org.apache.calcite.rex.RexNode] = new util.ArrayList[RexNode]()
+    val fetchType = call.rel(0).asInstanceOf[LogicalStitch].deriveRowType
+    logger.warn("NHP : fetchtype = " + fetchType)
+    logger.warn("NHP : latescan row type = " + lateScan.deriveRowType)
+    logger.warn("NHP : other row type = " + call.rel(1).asInstanceOf[LogicalFilter].getRowType)
 
 
-    val fetch = new LogicalFetch(call.rel(1), call.rel(0).asInstanceOf[LogicalStitch].deriveRowType, lateScan.getColumn, Some(empty_proj))
+    val fetch = new LogicalFetch(call.rel(1), fetchType, lateScan.getColumn, Some(empty_proj))
 
     // Register the transformation with the planner.
     call.transformTo(fetch)

@@ -38,8 +38,8 @@ class Stitch protected(
     * Get the next tuple that is in both right and left and combine them
     */
   override def next(): Option[LateTuple] = {
-    while(currentRight.isDefined && currentRight.isDefined) {
 
+    while(currentLeft.isDefined && currentRight.isDefined) {
       //  If VID do not match, go get next.
       // (we can assume increasing order)
       if(currentRight.get.vid > currentLeft.get.vid) {

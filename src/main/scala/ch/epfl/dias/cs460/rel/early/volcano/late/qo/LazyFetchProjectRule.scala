@@ -33,7 +33,7 @@ class LazyFetchProjectRule protected (config: RelRule.Config)
     val projects = call.rel(2).asInstanceOf[LogicalProject].getProjects
 
     // 'Stitch', Something, Project, ColumnScan
-    val fetch = new LogicalFetch(call.rel(1), lateScan.deriveRowType, lateScan.getColumn, Some(projects))
+    val fetch = new LogicalFetch(call.rel(1), call.rel(0).asInstanceOf[LogicalStitch].deriveRowType, lateScan.getColumn, Some(projects))
 
     // Register the transformation with the planner.
     call.transformTo(fetch)
