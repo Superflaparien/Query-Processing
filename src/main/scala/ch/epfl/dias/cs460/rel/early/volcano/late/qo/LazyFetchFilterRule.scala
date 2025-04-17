@@ -3,14 +3,12 @@ package ch.epfl.dias.cs460.rel.early.volcano.late.qo
 import ch.epfl.dias.cs460.helpers.builder.skeleton.logical.{LogicalFetch, LogicalStitch}
 import ch.epfl.dias.cs460.helpers.qo.rules.skeleton.LazyFetchFilterRuleSkeleton
 import ch.epfl.dias.cs460.helpers.store.late.rel.late.volcano.LateColumnScan
-import ch.epfl.dias.cs460.rel.early.volcano.late.LateFilter
 import org.apache.calcite.plan.{RelOptRuleCall, RelRule}
 import org.apache.calcite.rel.RelNode
 import org.apache.calcite.rel.logical.LogicalFilter
-import org.apache.calcite.rex.RexNode
 import org.slf4j.LoggerFactory
+import org.apache.calcite.rex.RexUtil
 
-import java.util
 
 /**
   * RelRule (optimization rule) that finds a reconstruct operator that
@@ -32,27 +30,21 @@ class LazyFetchFilterRule protected (config: RelRule.Config)
     // Get operator and arguments
     // Operator = stitch. args are input and lateColumnScan
     logger.warn("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=")
-    call.getRelList.forEach(a => logger.warn("NHP2 : " + a.getClass))
-    logger.warn("NHP2 : A")
+    //call.getRelList.forEach(a => logger.warn("NHP2 : " + a.getClass))
+    val nums = Seq(0,1,2,3)
+    for (i <- nums) logger.warn("NHP2 : i = " + i + " rel = " + call.rel(i).getClass)
     val lateScan = call.rel(3).asInstanceOf[LateColumnScan]
-    logger.warn("NHP2 : B")
-    val empty_proj : java.util.List[? <: org.apache.calcite.rex.RexNode] = new util.ArrayList[RexNode]()
+    val inputFilter = call.rel(2).asInstanceOf[LogicalFilter]
 
     // 'Stitch', Something, Filter, ColumnSCAN
-    // TODO, do something about None. We should get something else.
-    val fetch = new LogicalFetch(call.rel(1), lateScan.deriveRowType, lateScan.getColumn, Some(empty_proj))
+    val fetch = new LogicalFetch(call.rel(1), lateScan.getRowType, lateScan.getColumn, None)
 
-    logger.warn("NHP2 : C")
-
-    val condition  = call.rel(2).asInstanceOf[LogicalFilter].getCondition
-
-    logger.warn("NHP2 : D")
-    val filter = LogicalFilter.create(fetch, condition)
-    logger.warn("NHP2 : E")
+    // Adapt condition for new filter.
+    val newCondition = RexUtil.shift(inputFilter.getCondition, fetch.getRowType.getFieldCount-1)
+    val filter = LogicalFilter.create(fetch, newCondition)
 
     // Register the transformation with the planner.
     call.transformTo(filter)
-    logger.warn("NHP2 : F")
     filter
   }
 }

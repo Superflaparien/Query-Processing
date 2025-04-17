@@ -1,12 +1,15 @@
 package ch.epfl.dias.cs460.rel.early.volcano.late.qo
 
+import ch.epfl.dias.cs460.helpers.builder.skeleton.logical
 import ch.epfl.dias.cs460.helpers.builder.skeleton.logical.{LogicalFetch, LogicalStitch}
 import ch.epfl.dias.cs460.helpers.qo.rules.skeleton.LazyFetchProjectRuleSkeleton
 import ch.epfl.dias.cs460.helpers.store.late.rel.late.volcano.LateColumnScan
 import org.apache.calcite.plan.{RelOptRuleCall, RelRule}
-import org.apache.calcite.rel.RelNode
+import org.apache.calcite.rel.{AbstractRelNode, RelNode}
 import org.apache.calcite.rel.logical.LogicalProject
+import org.apache.calcite.rex.{RexNode, RexUtil}
 import org.slf4j.LoggerFactory
+
 
 /**
   * RelRule (optimization rule) that finds a reconstruct operator that stitches
@@ -30,10 +33,22 @@ class LazyFetchProjectRule protected (config: RelRule.Config)
     logger.warn("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=")
     call.getRelList.forEach(a => logger.warn("NHP3 : " + a.getClass))
     val lateScan = call.rel(3).asInstanceOf[LateColumnScan]
-    val projects = call.rel(2).asInstanceOf[LogicalProject].getProjects
+    val projects = call.rel(2).asInstanceOf[LogicalProject]
+
+    var s: String = "NHP3 : projects = " + projects + " class = " + projects.getClass
+    if (!projects.getProjects.isEmpty) {
+      s = s + " Projs = "
+      projects.getProjects.forEach(p => s = s + " " + p + " = [Class = " + p.getClass + ", Type = " + p.getType + "]")
+    }
+    logger.warn(s)
+
+    val originalProjs = projects.getProjects
+    val shift: Int = call.rel(1).asInstanceOf[AbstractRelNode].getRowType.getFieldCount
+    logger.warn(" NHP3 : shift = " + shift + " projs type = " + originalProjs.getClass)
+
 
     // 'Stitch', Something, Project, ColumnScan
-    val fetch = new LogicalFetch(call.rel(1), call.rel(0).asInstanceOf[LogicalStitch].deriveRowType, lateScan.getColumn, Some(projects))
+    val fetch = new LogicalFetch(call.rel(1), lateScan.getRowType, lateScan.getColumn, Some(RexUtil.shift(originalProjs, shift)))
 
     // Register the transformation with the planner.
     call.transformTo(fetch)

@@ -20,8 +20,14 @@ class Fetch protected (
   ch.epfl.dias.cs460.helpers.rel.late.volcano.naive.Operator
 ](input, fetchType, column, projects)
   with ch.epfl.dias.cs460.helpers.rel.late.volcano.naive.Operator {
+  //lazy val evaluator: Tuple => Tuple =
+  //  eval(projects.get.asScala.toIndexedSeq, fetchType)
+
   lazy val evaluator: Tuple => Tuple =
-    eval(projects.get.asScala.toIndexedSeq, fetchType)
+    if (projects.isEmpty || projects.get.isEmpty)
+      (t: Tuple) => t
+    else
+      eval(projects.get.asScala.toIndexedSeq, fetchType)
 
 
   private val logger = LoggerFactory.getLogger(classOf[Fetch])
@@ -50,12 +56,26 @@ class Fetch protected (
         val end = evaluator(nextTuple.get.value :+ column.getElement(vid).get)
         Some(LateTuple(vid, end)) //nextTuple.get.value ++ column.getElement(vid)))
       } else {
+        logger.warn("NHP0: ERROR FETCH VID")
         None
       }
     } else {
       None
     }
   }
+
+  /*
+  case None => None
+    case Some(lt: LateTuple) =>
+      // Fetch the missing column value using the virtual ID
+      val fetchedValue = column.getElement(lt.vid)
+      // Combine the already-materialized tuple with the newly fetched value.
+      // Here we assume that the tuple is a sequence-like structure.
+      val combinedTuple: Tuple = lt.value :+ fetchedValue
+      // Apply any projection expressions if provided; otherwise, this should be the identity.
+      val projectedTuple = evaluator(combinedTuple)
+      Some(LateTuple(lt.vid, projectedTuple))
+   */
 
 
 

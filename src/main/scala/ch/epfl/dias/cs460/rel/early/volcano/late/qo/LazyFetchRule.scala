@@ -37,10 +37,10 @@ class LazyFetchRule protected (config: RelRule.Config)
     val fetchType = call.rel(0).asInstanceOf[LogicalStitch].deriveRowType
     logger.warn("NHP : fetchtype = " + fetchType)
     logger.warn("NHP : latescan row type = " + lateScan.deriveRowType)
-    logger.warn("NHP : other row type = " + call.rel(1).asInstanceOf[LogicalFilter].getRowType)
+    //logger.warn("NHP : other row type = " + call.rel(1).asInstanceOf[LogicalFilter].getRowType)
 
 
-    val fetch = new LogicalFetch(call.rel(1), fetchType, lateScan.getColumn, Some(empty_proj))
+    val fetch = new LogicalFetch(call.rel(1), lateScan.getRowType, lateScan.getColumn, None) //Some(empty_proj))
 
     // Register the transformation with the planner.
     call.transformTo(fetch)
