@@ -23,14 +23,15 @@ class Fetch protected (
   //lazy val evaluator: Tuple => Tuple =
   //  eval(projects.get.asScala.toIndexedSeq, fetchType)
 
+  private val logger = LoggerFactory.getLogger(classOf[Fetch])
   lazy val evaluator: Tuple => Tuple =
     if (projects.isEmpty || projects.get.isEmpty)
-      (t: Tuple) => t
+      (t: Tuple) =>
+        t
     else
       eval(projects.get.asScala.toIndexedSeq, fetchType)
 
 
-  private val logger = LoggerFactory.getLogger(classOf[Fetch])
 
 
   /**
@@ -49,12 +50,24 @@ class Fetch protected (
 
       val vid = nextTuple.get.vid
       if (vid < column.getRowCount) {
-        logger.warn("NHP4 : " +
-          "\n nextTyple.get = " + nextTuple.get.value +
-          "\n column element = " + column.getElement(vid).get +
-          "\n FetchType = " + fetchType + "\n\n")
-        val end = evaluator(nextTuple.get.value :+ column.getElement(vid).get)
-        Some(LateTuple(vid, end)) //nextTuple.get.value ++ column.getElement(vid)))
+
+        if(projects.isDefined && !projects.get.isEmpty) {
+          logger.warn("FETCH_LOGGER : Only columnScan")
+          Some(LateTuple(vid, IndexedSeq(column.getElement(vid).get)))
+        } else {
+          val temp = column.getElement(vid).get
+          val end = evaluator(nextTuple.get.value :+ temp)
+          logger.warn("FETCH_LOGGER : " +
+            "\n nextTyple.get = " + nextTuple.get.value +
+            "\n column element = " + column.getElement(vid).get +
+            "\n FetchType = " + fetchType +
+            "\n Projects = " + projects +
+            "\n fetchedEval Value = " + temp +
+            "\n end value = " + end)
+          Some(LateTuple(vid, end)) //nextTuple.get.value ++ column.getElement(vid)))
+        }
+
+
       } else {
         logger.warn("NHP0: ERROR FETCH VID")
         None
@@ -64,18 +77,6 @@ class Fetch protected (
     }
   }
 
-  /*
-  case None => None
-    case Some(lt: LateTuple) =>
-      // Fetch the missing column value using the virtual ID
-      val fetchedValue = column.getElement(lt.vid)
-      // Combine the already-materialized tuple with the newly fetched value.
-      // Here we assume that the tuple is a sequence-like structure.
-      val combinedTuple: Tuple = lt.value :+ fetchedValue
-      // Apply any projection expressions if provided; otherwise, this should be the identity.
-      val projectedTuple = evaluator(combinedTuple)
-      Some(LateTuple(lt.vid, projectedTuple))
-   */
 
 
 

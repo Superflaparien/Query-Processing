@@ -39,16 +39,6 @@ class QueryTest extends ch.epfl.dias.cs460.util.QueryTest {
           Factories.VOLCANO_LATE_INSTANCE,
           "columnstore"
         ),
-        //"personalTest " -> SqlPrepare(
-        //  Factories.VOLCANO_LATE_INSTANCE,
-        //  "columnstore",
-        //  defaultOptimizationRules ++ qo.selectedOptimizations ++
-        //    List(
-        //            LazyFetchRule.INSTANCE,
-        //            LazyFetchFilterRule.INSTANCE,
-        //            LazyFetchProjectRule.INSTANCE
-        //    )
-        //),
         "volcano Late with rules (Late Column store)" -> SqlPrepare(
           Factories.VOLCANO_LATE_INSTANCE,
           "columnstore",
