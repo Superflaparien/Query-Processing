@@ -1,7 +1,7 @@
 package ch.epfl.dias.cs460.rel.early.volcano.late
 
 import ch.epfl.dias.cs460.helpers.builder.skeleton
-import ch.epfl.dias.cs460.helpers.rel.RelOperator.{LateTuple, NilLateTuple, NilTuple, Tuple}
+import ch.epfl.dias.cs460.helpers.rel.RelOperator.{LateTuple, NilLateTuple, Tuple}
 
 /**
   * @inheritdoc

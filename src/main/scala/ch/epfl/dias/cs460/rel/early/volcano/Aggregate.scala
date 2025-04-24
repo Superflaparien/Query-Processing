@@ -8,8 +8,6 @@ import org.apache.calcite.util.ImmutableBitSet
 import scala.collection.mutable
 import scala.jdk.CollectionConverters._
 
-import org.slf4j.LoggerFactory
-
 /**
   * @inheritdoc
   * @see [[ch.epfl.dias.cs460.helpers.builder.skeleton.Aggregate]]
@@ -32,11 +30,8 @@ class Aggregate protected (
     */
 
   //Logger
-  //private val logger = LoggerFactory.getLogger(classOf[Aggregate])
   private var processedTupleCount = 0
-  //private var groupCount = 0
 
-  //aggCalls.foreach(aggregateCall => aggregateCall.reduce(e1, e2))
   private var results: Iterator[Tuple] = Iterator.empty
 
 
@@ -46,10 +41,6 @@ class Aggregate protected (
   override def open(): Unit = {
     // LOG
     processedTupleCount = 0 //Was firstly used for logging but is used so we keep it.
-    //groupCount = 0
-    //logger.warn("\n=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-")
-    //logger.warn("Aggregate Operation Started")
-    //logger.warn("Group Set: " + groupSet.asScala.toList)
 
     input.open()
 
@@ -92,11 +83,6 @@ class Aggregate protected (
       (groupKey ++ aggValues).toIndexedSeq
     }
 
-    // LOG Summary
-    // logger.warn("Aggregate Operation Summary:")
-    // logger.warn("Total Processed Tuples: " + processedTupleCount)
-    // logger.warn("Total Unique Groups: " + groupCount)
-    // logger.warn("Result Groups: " + groups.size)
   }
 
   /**

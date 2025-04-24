@@ -28,23 +28,15 @@ class LazyFetchFilterRule protected (config: RelRule.Config)
 
   override def onMatchHelper(call: RelOptRuleCall): RelNode = {
     // Get operator and arguments
-    // Operator = stitch. args are input and lateColumnScan
-    logger.warn("-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=")
-    //call.getRelList.forEach(a => logger.warn("NHP2 : " + a.getClass))
-    val nums = Seq(0,1,2,3)
-    for (i <- nums) logger.warn("NHP2 : i = " + i + " rel = " + call.rel(i).getClass)
     val lateScan = call.rel(3).asInstanceOf[LateColumnScan]
     val inputFilter = call.rel(2).asInstanceOf[LogicalFilter]
 
-    // 'Stitch', Something, Filter, ColumnSCAN
     val fetch = new LogicalFetch(call.rel(1), lateScan.getRowType, lateScan.getColumn, None)
 
     // Adapt condition for new filter.
     val newCondition = RexUtil.shift(inputFilter.getCondition, fetch.getRowType.getFieldCount-1)
     val filter = LogicalFilter.create(fetch, newCondition)
 
-    // Register the transformation with the planner.
-    call.transformTo(filter)
     filter
   }
 }
